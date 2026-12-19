@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://hamzaerdal.github.io/sitemap.xml

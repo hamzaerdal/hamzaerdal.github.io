@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="tr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kalan kuruş kimin? | Hamza Erdal</title>
+<meta name="description" content="Bir tutarı eşit paylara böl, yuvarlama farkını gör ve Java örneğiyle sonucu doğrula."><meta name="author" content="Hamza Erdal">
+<meta property="og:title" content="Kalan kuruş kimin? | Hamza Erdal"><meta property="og:type" content="website">
+<meta property="og:locale" content="tr_TR"><meta property="og:description" content="Bir tutarı eşit paylara böl, yuvarlama farkını gör ve Java örneğiyle sonucu doğrula.">
+<link rel="canonical" href="https://hamzaerdal.github.io/atolye/kurus/"><meta property="og:url" content="https://hamzaerdal.github.io/atolye/kurus/"><meta property="og:image" content="https://hamzaerdal.github.io/hero.webp"><link rel="alternate" type="application/rss+xml" title="Hamza Erdal Blog" href="/rss.xml">
+<link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/style.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'light'}catch{}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Kalan kuruş kimin?","description":"Bir tutarı eşit paylara böl, yuvarlama farkını gör ve Java örneğiyle sonucu doğrula.","author":{"@type":"Person","name":"Hamza Erdal","jobTitle":"Full-Stack Java Developer","sameAs":["https://github.com/hamzaerdal","https://www.linkedin.com/in/hamza-erdal-47b726266/"],"url":"https://hamzaerdal.github.io/"}}</script>
+<script defer src="/site.js"></script>
+<script type="module" src="/demos.js"></script>
+</head><body id="top" class="">
+<a class="skip" href="#icerik">İçeriğe geç</a>
+<header><div class="wrap bar"><a href="/" class="brand"><svg viewBox="0 0 44 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="44" height="40" rx="11" fill="#ff661f"/><path d="M10 12l9 8-9 8M23 28h11" fill="none" stroke="white" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Hamza Erdal</a><nav id="menu" aria-label="Ana menü"><a href="/" >Ana Sayfa</a><a href="/hakkimda/" >Hakkımda</a><a href="/deneyim/" >Deneyim</a><a href="/projeler/" >Projeler</a><a href="/blog/" >Blog</a><a href="/atolye/" aria-current="page">Atölye</a><a href="/araclar/" >Araçlar</a><a class="mobile" href="/iletisim/">İletişim</a></nav>
+<div class="actions"><button id="search" title="Sitede ara (Ctrl + K)" aria-label="Sitede ara"><!-- @license lucide-static v1.94.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-search" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /> </svg> </button><button id="theme" aria-label="Temayı değiştir"><!-- @license lucide-static v1.94.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-moon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /> </svg> <!-- @license lucide-static v1.94.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-sun" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <circle cx="12" cy="12" r="4" /> <path d="M12 2v2" /> <path d="M12 20v2" /> <path d="m4.93 4.93 1.41 1.41" /> <path d="m17.66 17.66 1.41 1.41" /> <path d="M2 12h2" /> <path d="M20 12h2" /> <path d="m6.34 17.66-1.41 1.41" /> <path d="m19.07 4.93-1.41 1.41" /> </svg> </button><a class="btn small" href="/iletisim/" >İletişim <!-- @license lucide-static v1.94.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-arrow-up-right" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg> </a><button class="mobile" id="toggle" aria-controls="menu" aria-label="Menü" aria-expanded="false"><!-- @license lucide-static v1.94.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-menu" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M4 5h16" /> <path d="M4 12h16" /> <path d="M4 19h16" /> </svg> <!-- @license lucide-static v1.94.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M18 6 6 18" /> <path d="m6 6 12 12" /> </svg> </button></div></div></header>
+<main class="wrap" id="icerik"><div class="intro"><a class="more" href="/atolye/" ><!-- @license lucide-static v1.94.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-arrow-left" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m12 19-7-7 7-7" /> <path d="M19 12H5" /> </svg> Yazılım Atölyesi </a><h1>Kalan kuruş kimin?<em>.</em></h1><p>Bir tutarı eşit paylara böl, yuvarlama farkını gör ve Java örneğiyle sonucu doğrula.</p></div><section class="experiment" data-demo="kurus"><div class="controls"><label>Tutar (TL)<input name="money" value="10,00" inputmode="decimal" maxlength="13"></label><label>Kişi sayısı<input name="people" type="number" min="1" max="100" value="3"></label><button data-act="preset">5 kişiye 3 kuruş</button></div><div class="outcome" aria-live="polite"></div></section><div class="prose labguide"><h2>Üç kişilik bir hesap</h2>
+<p>10 lirayı üçe böldüğünde her satıra 3,33 lira yazmak makul görünüyor. Üç satırı topladığında fişe göre bir kuruş eksik kalıyorsun. 10,01 lira ile denersen bu kez iki kuruş eksik. Son satıra bütün farkı bırakmak toplamı düzeltse de üç kişiden biri diğerlerinden iki kuruş daha fazla öder.</p>
+<p>Burada iki koşul koydum. Dağıtılan tutar başlangıç tutarıyla aynı olacak. En büyük ve en küçük pay arasında en fazla bir kuruş bulunacak.</p>
+<h2>Kuralı tam sayılarla yazmak</h2>
+<p>Tutarı kuruşa dönüştürüp kişi sayısına böl. Bölüm herkesin alacağı taban pay, kalan ise birer ek kuruş verilecek kişi sayısıdır. Örneğin 1001 kuruşu üçe böldüğünde bölüm 333, kalan 2. İki kişiye 334, bir kişiye 333 kuruş düşer.</p>
+<p>Eşitlik bozulduğunda hangi kişinin öne alınacağı bir iş kararı. Bu örnek, gelen sırayı koruyup ilk kişiden başlıyor. Düzenli tekrarlanan bir paylaşımda her seferinde aynı kişinin öne çıkması istenmiyorsa başlangıç sırası dönemden döneme değiştirilebilir. Aynı dönemi tekrar hesaplarken sıralamanın sabit kalması gerekir.</p>
+<h2>Kodun reddetmesi gereken tutar</h2>
+<p>Paylar.java dosyasında tutarı metinden BigDecimal olarak alıyorum. Virgülden sonra üç basamak içeren 1.550 değeri tam 155 kuruşa çevrilebilir. 1.555 ise tam kuruşa sığmaz. UNNECESSARY burada bir kontrol görevi görür. Program, daha işleme girmeden sessizce yuvarlama yapmayı reddeder.</p>
+<p>Tarayıcıdaki hesaplayıcı kuruş cinsinden tam sayılarla aynı dağıtımı yapar. Giriş alanı TL cinsinden en fazla iki basamak kabul eder. İndirilen Java sürümündeki kontroller sıfır tutarı, kişi sayısından az kuruşu, büyük bir tutarı ve geçersiz hassasiyeti kapsar.</p>
+<h2>Bir değişiklik dene</h2>
+<p>Ek kuruşları son kişiden başlayarak dağıt. Toplam ve fark koşulları yine sağlanabilir. Ancak örnekte ilk kişiye ek kuruş ayrıldığını kontrol eden test başarısız olmalı. Bu kırılma, matematik kuralıyla alıcı sırasına ilişkin iş kararının ayrı ayrı sınandığını gösterir.</p>
+<h2>Kendi bilgisayarında dene</h2><p>JDK 17 veya üstü ile dosyanın bulunduğu klasörde <code>java Paylar.java</code> çalıştır. Program önce kendi kontrollerini yürütür.</p><a class="btn" download href="/ornekler/Paylar.java"><!-- @license lucide-static v1.94.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-download" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 15V3" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /> <path d="m7 10 5 5 5-5" /> </svg>  Paylar.java</a><details><summary>Kaynak kodu incele</summary><pre><code>import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.ArrayList;
+import java.util.List;
+
+// Java 17+ | java Paylar.java 10.00 3
+public final class Paylar {
+    static List&lt;BigDecimal> bol(BigDecimal tutar, int kisi) {
+        if (kisi &lt; 1 || kisi > 1000 || tutar.signum() &lt; 0) {
+            throw new IllegalArgumentException("Pozitif kişi sayısı (1–1000) ve negatif olmayan tutar girin.");
+        }
+        var kurus = tutar.movePointRight(2).setScale(0, RoundingMode.UNNECESSARY);
+        var sonuc = kurus.divideAndRemainder(BigDecimal.valueOf(kisi));
+        int kalan = sonuc[1].intValueExact();
+        var paylar = new ArrayList&lt;BigDecimal>();
+        for (int i = 0; i &lt; kisi; i++) {
+            var pay = i &lt; kalan ? sonuc[0].add(BigDecimal.ONE) : sonuc[0];
+            paylar.add(pay.movePointLeft(2));
+        }
+        return List.copyOf(paylar);
+    }
+
+    static void kontrol(String deger, int kisi) {
+        var tutar = new BigDecimal(deger);
+        var liste = bol(tutar, kisi);
+        var toplam = liste.stream().reduce(BigDecimal.ZERO, BigDecimal::add);
+        var fark = liste.get(0).subtract(liste.get(kisi - 1));
+        if (liste.size() != kisi || toplam.compareTo(tutar) != 0
+                || fark.compareTo(new BigDecimal("0.01")) > 0 || fark.signum() &lt; 0) {
+            throw new AssertionError(liste);
+        }
+    }
+
+    public static void main(String[] args) {
+        kontrol("0.00", 2);
+        kontrol("0.03", 5);
+        kontrol("10.00", 3);
+        kontrol("12345678901234567890.99", 7);
+        if (!bol(BigDecimal.TEN, 3).toString().equals("[3.34, 3.33, 3.33]")) {
+            throw new AssertionError("Kalan ilk paya verilmeli.");
+        }
+        try {
+            bol(new BigDecimal("1.555"), 2);
+            throw new AssertionError("Kesirli kuruş kabul edildi.");
+        } catch (ArithmeticException expected) {
+            // Tam kuruşa çevrilemeyen tutar reddedildi.
+        }
+        BigDecimal tutar = new BigDecimal(args.length > 0 ? args[0] : "10.00");
+        int kisi = args.length > 1 ? Integer.parseInt(args[1]) : 3;
+        System.out.println(bol(tutar, kisi));
+    }
+}
+</code></pre></details></div><section class="block"><div class="row"><h2>Devamını oku</h2></div><div class="posts"><a href="/blog/bigdecimal/" data-topic="Java"><div><small>Java <span>· 2 dk okuma</span></small><h3>Java’da 10.0 ile 10.00 neden eşit çıkmıyor?</h3><p>BigDecimal ile parasal değerleri karşılaştırırken ölçek, yuvarlama ve koleksiyon davranışı nasıl bir araya geliyor?</p></div><!-- @license lucide-static v1.94.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-arrow-up-right" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg> </a><a href="/blog/pay-testleri/" data-topic="Java"><div><small>Java <span>· 3 dk okuma</span></small><h3>Kuruş hesabını altı örnekle sınamak yeter mi?</h3><p>Bir paylaşım algoritmasını tek tek beklenen sonuçlar yazmadan binlerce farklı girişle kontrol etmek.</p></div><!-- @license lucide-static v1.94.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-arrow-up-right" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg> </a><a href="/blog/tekrarlanan-istekler/" data-topic="Backend"><div><small>Backend <span>· 2 dk okuma</span></small><h3>Aynı ödeme isteği iki kez gelirse ne olur?</h3><p>İstemci zaman aşımına uğradı, sunucu ise kaydı çoktan oluşturdu. İkinci istekte hangi veriye güvenebiliriz?</p></div><!-- @license lucide-static v1.94.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-arrow-up-right" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg> </a></div></section></main>
+<footer><div class="wrap"><div class="row"><a href="/" class="brand"><svg viewBox="0 0 44 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="44" height="40" rx="11" fill="#ff661f"/><path d="M10 12l9 8-9 8M23 28h11" fill="none" stroke="white" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Hamza Erdal</a><div class="social"><a href="https://github.com/hamzaerdal" aria-label="GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1a11 11 0 0 0-3.48 21.44c.55.1.75-.24.75-.53v-2.05c-3.07.66-3.71-1.3-3.71-1.3-.5-1.28-1.23-1.62-1.23-1.62-1-.68.08-.67.08-.67 1.1.08 1.69 1.13 1.69 1.13.98 1.68 2.58 1.2 3.21.92.1-.71.38-1.2.69-1.47-2.45-.28-5.02-1.22-5.02-5.44 0-1.2.43-2.18 1.14-2.95-.12-.28-.5-1.4.1-2.91 0 0 .92-.3 3.03 1.13A10.47 10.47 0 0 1 12 6.31c.94 0 1.87.13 2.75.37 2.1-1.43 3.03-1.13 3.03-1.13.6 1.51.22 2.63.1 2.91.71.77 1.14 1.75 1.14 2.95 0 4.23-2.58 5.16-5.03 5.43.4.34.75 1.01.75 2.04v3.03c0 .29.2.64.76.53A11 11 0 0 0 12 1Z"/></svg></a><a href="https://www.linkedin.com/in/hamza-erdal-47b726266/" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M4 2h16q2 0 2 2v16q0 2-2 2H4q-2 0-2-2V4q0-2 2-2ZM5 9h3v10H5zm1.5-4.8a1.75 1.75 0 1 0 0 3.5 1.75 1.75 0 1 0 0-3.5ZM10 9h2.9v1.37C14.4 7.7 19.5 8 19.5 13v6h-3v-5.5c0-2.8-3.5-2.7-3.5 0V19h-3Z"/></svg></a><a href="mailto:hamzaaerdall@gmail.com" aria-label="E-posta"><!-- @license lucide-static v1.94.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-mail" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" /> <rect x="2" y="4" width="20" height="16" rx="2" /> </svg> </a></div></div><div class="foot"><span>© 2026 Hamza Erdal</span><a href="/isverenler/">İşverenler</a><a href="/hizmetler/">Hizmetler</a><a href="/atolye/">Atölye</a><a href="/ozgecmis/">Özgeçmiş</a><a href="/araclar/">Araçlar</a><a href="/iletisim/">İletişim</a><a href="/gizlilik/">Gizlilik</a><a href="/rss.xml">RSS</a><a href="#top" aria-label="Başa dön"><!-- @license lucide-static v1.94.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-arrow-up" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m5 12 7-7 7 7" /> <path d="M12 19V5" /> </svg> </a></div></div></footer>
+<dialog aria-label="Site araması"><div class="query"><!-- @license lucide-static v1.94.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-search" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /> </svg> <input id="query" type="search" aria-label="Arama" placeholder="Yazı, proje veya sayfa ara…"><button id="close" aria-label="Kapat"><!-- @license lucide-static v1.94.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M18 6 6 18" /> <path d="m6 6 12 12" /> </svg> </button></div><div id="results"></div></dialog></body></html>
