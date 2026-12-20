@@ -1,3 +1,6 @@
+import { toolSource } from "/tools.js?v=e22a2a1466a0";
+const en = document.documentElement.lang === "en",
+  t = (tr, eng) => (en ? eng : tr);
 const $ = (s) => document.querySelector(s);
 const root = document.documentElement;
 const toggle = $("#toggle"),
@@ -43,7 +46,10 @@ function render() {
     .sort((a, b) => b.score - a.score);
   results.replaceChildren();
   if (!ranked.length)
-    results.textContent = "Eşleşme bulunamadı. Başka bir kelime deneyin.";
+    results.textContent = t(
+      "Eşleşme bulunamadı. Başka bir kelime deneyin.",
+      "No matches. Try a different term.",
+    );
   for (const p of ranked) {
     const item = document.createElement("a"),
       label = document.createElement("small");
@@ -60,12 +66,19 @@ async function openSearch() {
   query.focus();
   query.select();
   if (!pages) {
-    results.textContent = "Yükleniyor…";
+    results.textContent = t("Yükleniyor…", "Loading…");
     try {
-      pages = await (await fetch("/search.json")).json();
+      pages = await (
+        await fetch(
+          (en ? "/en/search.json" : "/search.json") +
+            new URL(import.meta.url).search,
+        )
+      ).json();
     } catch {
-      results.textContent =
-        "Arama yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.";
+      results.textContent = t(
+        "Arama yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.",
+        "Search unavailable. Check your connection and try again.",
+      );
       return;
     }
   }
@@ -81,6 +94,7 @@ dialog.onclick = (e) => {
   if (e.target === dialog) dialog.close();
 };
 document.addEventListener("keydown", (e) => {
+  if (document.querySelector(".ide[open]")) return;
   if (e.key === "Escape") closeMenu();
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
     e.preventDefault();
@@ -103,9 +117,9 @@ function copy(button, get) {
   button.onclick = async () => {
     try {
       await navigator.clipboard.writeText(get());
-      button.textContent = "Kopyalandı";
+      button.textContent = t("Kopyalandı", "Copied");
     } catch {
-      window.prompt("Kopyalamak için seçin", get());
+      window.prompt(t("Kopyalamak için seçin", "Select to copy"), get());
     }
     clearTimeout(timer);
     timer = setTimeout(() => (button.innerHTML = label), 1700);
@@ -114,10 +128,27 @@ function copy(button, get) {
 if ($(".share")) copy($(".share"), () => location.href);
 if ($(".copyEmail"))
   copy($(".copyEmail"), () => $(".contacts a").href.slice(7));
-if ($(".download")) $(".download").download = "hamza-erdal-cv.pdf";
+
+document.querySelectorAll(".launch").forEach(
+  (button) =>
+    (button.onclick = async () => {
+      try {
+        (await import("/editor.js?v=acc9f9cd4984")).openEditor(button);
+      } catch (error) {
+        alert(error.message);
+      }
+    }),
+);
 document.querySelectorAll("pre code").forEach((code) => {
+  if (code.closest(".source")) {
+    copy(
+      code.closest(".source").querySelector(".copy"),
+      () => code.textContent,
+    );
+    return;
+  }
   const button = document.createElement("button");
-  button.textContent = "Kopyala";
+  button.textContent = t("Kopyala", "Copy");
   button.className = "codecopy";
   code.parentElement.before(button);
   copy(button, () => code.textContent);
@@ -130,70 +161,56 @@ if (form) {
   copy(btn, () => out.textContent);
   form.onreset = (e) => {
     e.preventDefault();
-    out.textContent = input.value = "";
+    input.value = "";
+    invalidate();
     btn.hidden = true;
     input.focus();
   };
-  form.onsubmit = (e) => {
-    e.preventDefault();
-    const extra = e.submitter?.value === "extra",
-      v = input.value.trim();
+  const source = $(".source code");
+  const original = source.textContent;
+  const updateSource = (compact = false) => {
+    const fn = toolSource[form.dataset.tool][1];
+    const signature = "console.log(" + fn.name + "(";
+    source.textContent =
+      original.slice(0, original.lastIndexOf(signature)) +
+      signature +
+      JSON.stringify(input.value) +
+      ", " +
+      compact +
+      ", " +
+      en +
+      "));";
+  };
+  function invalidate() {
+    out.textContent = "";
     btn.hidden = true;
+    updateSource();
+  }
+  input.oninput = invalidate;
+  $("[data-restore]").onclick = () => {
+    input.value = input.defaultValue;
+    invalidate();
+    input.focus();
+  };
+  form.onsubmit = (event) => {
+    event.preventDefault();
+    const extra = event.submitter?.value === "extra",
+      tool = form.dataset.tool;
+    if (tool === "zaman" && extra) input.value = Math.floor(Date.now() / 1000);
+    updateSource(extra && tool === "json");
     try {
-      if (form.dataset.tool === "json") {
-        out.textContent = JSON.stringify(JSON.parse(v), null, extra ? 0 : 2);
-      } else if (form.dataset.tool === "zaman") {
-        if (extra) input.value = Math.floor(Date.now() / 1000);
-        const sec = input.value.trim();
-        if (!/^-?\d{1,11}$/.test(sec))
-          throw Error("Unix zamanını saniye cinsinden tam sayı olarak girin.");
-        const d = new Date(Number(sec) * 1000);
-        out.textContent =
-          "UTC · " +
-          d.toISOString() +
-          "\nTürkiye · " +
-          d.toLocaleString("tr-TR", { timeZone: "Europe/Istanbul" });
-      } else {
-        const points = v.split(/\r?\n/).map((line) => {
-          const pair = line.split(",").map((x) => x.trim());
-          if (
-            pair.length !== 2 ||
-            pair.some(
-              (x) =>
-                !/^[-+]?(?:\d+\.?\d*|\.\d+)$/.test(x) ||
-                Math.abs(Number(x)) > 1e12,
-            )
-          )
-            throw Error(
-              "Her satır için x,y biçimini kullanın. Değerler ±10¹² aralığında olmalı.",
-            );
-          return pair.map(Number);
-        });
-        if (points.length < 2 || points.length > 500)
-          throw Error("2 ile 500 arasında nokta girin.");
-        let best = Infinity,
-          indices;
-        points.forEach(([x, y], i) => {
-          for (let j = 0; j < i; j++) {
-            const dist = Math.hypot(x - points[j][0], y - points[j][1]);
-            if (dist < best) {
-              best = dist;
-              indices = [j + 1, i + 1];
-            }
-          }
-        });
-        out.textContent =
-          "En yakın satırlar · " +
-          indices.join(" ve ") +
-          "\nMesafe · " +
-          best.toLocaleString("tr-TR", { maximumSignificantDigits: 12 });
-      }
+      out.textContent = toolSource[tool][1](
+        input.value,
+        extra && tool === "json",
+        en,
+      );
       btn.hidden = false;
-    } catch (err) {
-      out.textContent =
-        err instanceof SyntaxError
-          ? "Geçersiz JSON. " + err.message
-          : err.message;
+    } catch (error) {
+      out.textContent = error.message;
+      btn.hidden = true;
     }
   };
 }
+const language = $(".language");
+if (location.hash) language.hash = location.hash;
+window.addEventListener("hashchange", () => (language.hash = location.hash));

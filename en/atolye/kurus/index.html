@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Allocating the last cent | Hamza Erdal</title>
+<meta name="description" content="Divide a total, inspect rounding differences and verify the allocation in Java."><meta name="author" content="Hamza Erdal">
+<meta property="og:title" content="Allocating the last cent | Hamza Erdal"><meta property="og:type" content="website">
+<meta property="og:locale" content="en_US"><meta property="og:description" content="Divide a total, inspect rounding differences and verify the allocation in Java.">
+<link rel="canonical" href="https://hamzaerdal.github.io/en/atolye/kurus/"><meta property="og:url" content="https://hamzaerdal.github.io/en/atolye/kurus/"><meta property="og:image" content="https://hamzaerdal.github.io/hero.webp"><link rel="alternate" type="application/rss+xml" title="Hamza Erdal Blog" href="/en/rss.xml"><link rel="alternate" hreflang="tr" href="https://hamzaerdal.github.io/atolye/kurus/"><link rel="alternate" hreflang="en" href="https://hamzaerdal.github.io/en/atolye/kurus/">
+<link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/style.css?v=395c28eb4392">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'light'}catch{}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Allocating the last cent","description":"Divide a total, inspect rounding differences and verify the allocation in Java.","author":{"@type":"Person","name":"Hamza Erdal","jobTitle":"Full-Stack Java Developer","sameAs":["https://github.com/hamzaerdal","https://www.linkedin.com/in/hamza-erdal-47b726266/"],"url":"https://hamzaerdal.github.io/"}}</script>
+<script type="module" src="/site.js?v=588fd931ab99"></script>
+<script type="module" src="/demos.js?v=b536871d5078"></script>
+</head><body id="top" class="">
+<a class="skip" href="#icerik">Skip to content</a>
+<header><div class="wrap bar"><a href="/en/" class="brand"><svg viewBox="0 0 44 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="44" height="40" rx="11" fill="#ff661f"/><path d="M10 12l9 8-9 8M23 28h11" fill="none" stroke="white" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Hamza Erdal</a><nav id="menu" aria-label="Main navigation"><a href="/en/" >Home</a><a href="/en/hakkimda/" >About</a><a href="/en/deneyim/" >Experience</a><a href="/en/projeler/" >Projects</a><a href="/en/blog/" >Blog</a><a href="/en/atolye/" aria-current="page">Workshop</a><a href="/en/araclar/" >Tools</a><a class="mobile" href="/en/iletisim/">Contact</a></nav>
+<div class="actions"><a class="language" hreflang="tr" aria-label="Türkçe" href="/atolye/kurus/">TR</a><button id="search" title="Search (Ctrl + K)" aria-label="Search"><!-- @license lucide-static v1.94.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-search" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /> </svg> </button><button id="theme" aria-label="Toggle theme"><!-- @license lucide-static v1.94.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-moon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /> </svg> <!-- @license lucide-static v1.94.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-sun" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <circle cx="12" cy="12" r="4" /> <path d="M12 2v2" /> <path d="M12 20v2" /> <path d="m4.93 4.93 1.41 1.41" /> <path d="m17.66 17.66 1.41 1.41" /> <path d="M2 12h2" /> <path d="M20 12h2" /> <path d="m6.34 17.66-1.41 1.41" /> <path d="m19.07 4.93-1.41 1.41" /> </svg> </button><a class="btn small" href="/en/iletisim/" >Contact <!-- @license lucide-static v1.94.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-arrow-up-right" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg> </a><button class="mobile" id="toggle" aria-controls="menu" aria-label="Menu" aria-expanded="false"><!-- @license lucide-static v1.94.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-menu" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M4 5h16" /> <path d="M4 12h16" /> <path d="M4 19h16" /> </svg> <!-- @license lucide-static v1.94.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M18 6 6 18" /> <path d="m6 6 12 12" /> </svg> </button></div></div></header>
+<main class="wrap" id="icerik"><div class="intro"><a class="more" href="/en/atolye/" ><!-- @license lucide-static v1.94.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-arrow-left" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m12 19-7-7 7-7" /> <path d="M19 12H5" /> </svg> Workshop </a><h1>Allocating the last cent<em>.</em></h1><p>Divide a total, inspect rounding differences and verify the allocation in Java.</p></div><section class="experiment" data-demo="kurus"><div class="controls"><label>Amount (TRY)<input name="money" value="10.00" inputmode="decimal" maxlength="13"></label><label>Recipients<input name="people" type="number" min="1" max="100" value="3"></label><button data-act="preset">3 cents for 5 people</button></div><div class="outcome" aria-live="polite"></div></section><div class="source"><div class="toolbar"><b>MoneySplitter.java</b><button class="copy">Copy</button><button class="launch" data-file="MoneySplitter.java" >View source ↗</button></div><pre><code>import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.ArrayList;
+import java.util.List;
+
+// Java 17+ | java MoneySplitter.java 10.00 3
+public final class MoneySplitter {
+    static List&lt;BigDecimal> split(BigDecimal amount, int people) {
+        if (people &lt; 1 || people > 1000 || amount.signum() &lt; 0) {
+            throw new IllegalArgumentException("Use 1 to 1000 people and a non-negative amount.");
+        }
+        var cents = amount.movePointRight(2).setScale(0, RoundingMode.UNNECESSARY);
+        var division = cents.divideAndRemainder(BigDecimal.valueOf(people));
+        int remainder = division[1].intValueExact();
+        var shares = new ArrayList&lt;BigDecimal>();
+        for (int i = 0; i &lt; people; i++) {
+            var share = i &lt; remainder ? division[0].add(BigDecimal.ONE) : division[0];
+            shares.add(share.movePointLeft(2));
+        }
+        return List.copyOf(shares);
+    }
+
+    static void verify(String value, int people) {
+        var amount = new BigDecimal(value);
+        var shares = split(amount, people);
+        var sum = shares.stream().reduce(BigDecimal.ZERO, BigDecimal::add);
+        var spread = shares.get(0).subtract(shares.get(people - 1));
+        if (shares.size() != people || sum.compareTo(amount) != 0
+                || spread.compareTo(new BigDecimal("0.01")) > 0 || spread.signum() &lt; 0) {
+            throw new AssertionError(shares);
+        }
+    }
+
+    public static void main(String[] args) {
+        verify("0.00", 2);
+        verify("0.03", 5);
+        verify("10.00", 3);
+        verify("12345678901234567890.99", 7);
+        if (!split(BigDecimal.TEN, 3).toString().equals("[3.34, 3.33, 3.33]")) {
+            throw new AssertionError("Remainder must go to the first share.");
+        }
+        try {
+            split(new BigDecimal("1.555"), 2);
+            throw new AssertionError("Fractional cent accepted.");
+        } catch (ArithmeticException expected) {
+            // Fractional amounts must be rejected.
+        }
+        BigDecimal amount = new BigDecimal(args.length > 0 ? args[0] : "10.00");
+        int people = args.length > 1 ? Integer.parseInt(args[1]) : 3;
+        System.out.println(split(amount, people));
+    }
+}
+</code></pre></div><div class="prose labguide"><h2>A bill for three</h2>
+<p>Three shares of 3.33 add up to 9.99. For a 10.01 bill, the difference is two cents. Giving both to the last person preserves the total but creates a two-cent spread.</p>
+<h2>Divide in whole cents</h2>
+<p>Convert 10.01 to 1,001 cents. Integer division by three gives 333 with a remainder of two. Give two recipients 334 and one recipient 333. The sum is exact and the largest share differs from the smallest by at most a cent.</p>
+<h2>Decide who goes first</h2>
+<p>The example uses input order. A recurring split could rotate priority by period. Keep the order stable within each period so that a retry reproduces the same distribution.</p>
+<h2>Reject hidden rounding</h2>
+<p>The calculator accepts up to two decimal places. MoneySplitter.java uses BigDecimal and UNNECESSARY. The value 1.550 is exactly 155 cents, while 1.555 requires rounding. Try both as the default amount. Changing the priority order can preserve the total but should fail the specific check for the first share.</p>
+<h2>Run locally</h2><p>With JDK 17 or later, run <code>java MoneySplitter.java</code> from the file directory. The program includes its own checks.</p><a class="btn" download href="/ornekler/MoneySplitter.java"><!-- @license lucide-static v1.94.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-download" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 15V3" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /> <path d="m7 10 5 5 5-5" /> </svg>  MoneySplitter.java</a></div><section class="block"><div class="row"><h2>Continue reading</h2></div><div class="posts"><a href="/en/blog/bigdecimal/" data-topic="Java"><div><small>Java <span>· 3 min read</span></small><h3>Why are 10.0 and 10.00 different in Java?</h3><p>Compare value, scale, collection membership and the remaining cent after division.</p></div><!-- @license lucide-static v1.94.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-arrow-up-right" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg> </a><a href="/en/blog/pay-testleri/" data-topic="Java"><div><small>Java <span>· 3 min read</span></small><h3>How far can six examples take a rounding test?</h3><p>Exercise 20,020 amount and recipient combinations with explicit rules for totals, fairness and recipient order.</p></div><!-- @license lucide-static v1.94.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-arrow-up-right" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg> </a><a href="/en/blog/tekrarlanan-istekler/" data-topic="Backend"><div><small>Backend <span>· 3 min read</span></small><h3>What happens when a payment request arrives twice?</h3><p>Separate a duplicate request in PostgreSQL from a second charge at a remote provider.</p></div><!-- @license lucide-static v1.94.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-arrow-up-right" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg> </a></div></section></main>
+<footer><div class="wrap"><div class="row"><a href="/en/" class="brand"><svg viewBox="0 0 44 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="44" height="40" rx="11" fill="#ff661f"/><path d="M10 12l9 8-9 8M23 28h11" fill="none" stroke="white" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Hamza Erdal</a><div class="social"><a href="https://github.com/hamzaerdal" aria-label="GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1a11 11 0 0 0-3.48 21.44c.55.1.75-.24.75-.53v-2.05c-3.07.66-3.71-1.3-3.71-1.3-.5-1.28-1.23-1.62-1.23-1.62-1-.68.08-.67.08-.67 1.1.08 1.69 1.13 1.69 1.13.98 1.68 2.58 1.2 3.21.92.1-.71.38-1.2.69-1.47-2.45-.28-5.02-1.22-5.02-5.44 0-1.2.43-2.18 1.14-2.95-.12-.28-.5-1.4.1-2.91 0 0 .92-.3 3.03 1.13A10.47 10.47 0 0 1 12 6.31c.94 0 1.87.13 2.75.37 2.1-1.43 3.03-1.13 3.03-1.13.6 1.51.22 2.63.1 2.91.71.77 1.14 1.75 1.14 2.95 0 4.23-2.58 5.16-5.03 5.43.4.34.75 1.01.75 2.04v3.03c0 .29.2.64.76.53A11 11 0 0 0 12 1Z"/></svg></a><a href="https://www.linkedin.com/in/hamza-erdal-47b726266/" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M4 2h16q2 0 2 2v16q0 2-2 2H4q-2 0-2-2V4q0-2 2-2ZM5 9h3v10H5zm1.5-4.8a1.75 1.75 0 1 0 0 3.5 1.75 1.75 0 1 0 0-3.5ZM10 9h2.9v1.37C14.4 7.7 19.5 8 19.5 13v6h-3v-5.5c0-2.8-3.5-2.7-3.5 0V19h-3Z"/></svg></a><a href="mailto:hamzaaerdall@gmail.com" aria-label="Email"><!-- @license lucide-static v1.94.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-mail" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" /> <rect x="2" y="4" width="20" height="16" rx="2" /> </svg> </a></div></div><div class="foot"><span>© 2026 Hamza Erdal</span><a href="/en/isverenler/">For employers</a><a href="/en/hizmetler/">Services</a><a href="/en/atolye/">Workshop</a><a href="/en/ozgecmis/">Résumé</a><a href="/en/araclar/">Tools</a><a href="/en/iletisim/">Contact</a><a href="/en/gizlilik/">Privacy</a><a href="/en/rss.xml">RSS</a><a href="#top" aria-label="Back to top"><!-- @license lucide-static v1.94.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-arrow-up" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m5 12 7-7 7 7" /> <path d="M12 19V5" /> </svg> </a></div></div></footer>
+<dialog aria-label="Site search"><div class="query"><!-- @license lucide-static v1.94.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-search" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /> </svg> <input id="query" type="search" aria-label="Search" placeholder="Search articles, projects and pages…"><button id="close" aria-label="Close"><!-- @license lucide-static v1.94.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M18 6 6 18" /> <path d="m6 6 12 12" /> </svg> </button></div><div id="results"></div></dialog></body></html>

@@ -1,5 +1,7 @@
+const en = document.documentElement.lang === "en",
+  t = (tr, english) => (en ? english : tr);
 const format = (value, digits = 2) =>
-  value.toLocaleString("tr-TR", {
+  value.toLocaleString(en ? "en-US" : "tr-TR", {
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
   });
@@ -31,19 +33,31 @@ function create(box) {
         +get("people") < 1 ||
         +get("people") > 100
       ) {
-        out.textContent =
-          "En fazla iki ondalıklı, negatif olmayan bir tutar ve 1–100 arası kişi sayısı gir.";
+        out.textContent = t(
+          "En fazla iki ondalıklı, negatif olmayan bir tutar ve 1–100 arası kişi sayısı gir.",
+          "Use a non-negative amount with up to two decimals and 1 to 100 recipients.",
+        );
         return;
       }
       const [units, part = ""] = get("money").split(/[.,]/);
       const total = Number(units) * 100 + Number(part.padEnd(2, "0")),
         people = Number(get("people"));
+      const source = box.nextElementSibling?.querySelector("code");
+      if (source) {
+        source.dataset.initial ??= source.textContent;
+        source.textContent = source.dataset.initial
+          .replace(
+            'args[0] : "10.00"',
+            'args[0] : "' + get("money").replace(",", ".") + '"',
+          )
+          .replace("args[1]) : 3;", "args[1]) : " + people + ";");
+      }
       const each = Math.floor(total / people),
         left = total % people;
-      out.innerHTML = `<div class="metrics">${metric("Taban pay", format(each / 100) + " TL")}${metric("Dağıtılan fark", left + " kr")}${metric("Kontrol toplamı", format((each * people + left) / 100) + " TL")}</div><div class="shares">${Array.from({ length: people }, (_, i) => `<div class="${i < left ? "extra" : ""}"><small>${i + 1}. kişi</small><b>${format((each + (i < left ? 1 : 0)) / 100)} TL</b></div>`).join("")}</div><p>${left ? "İlk " + left + " kişiye birer kuruş ekleniyor." : "Tutar tam bölündü. Herkesin payı eşit."}</p>`;
+      out.innerHTML = `<div class="metrics">${metric(t("Taban pay", "Base share"), format(each / 100) + t(" TL", " TRY"))}${metric(t("Dağıtılan fark", "Remainder"), left + t(" kr", left === 1 ? " cent" : " cents"))}${metric(t("Kontrol toplamı", "Sum of shares"), format((each * people + left) / 100) + t(" TL", " TRY"))}</div><div class="shares">${Array.from({ length: people }, (_, i) => `<div class="${i < left ? "extra" : ""}"><small>${t(i + 1 + ". kişi", "Recipient " + (i + 1))}</small><b>${format((each + (i < left ? 1 : 0)) / 100)} ${t("TL", "TRY")}</b></div>`).join("")}</div><p>${left === 1 ? t("İlk kişiye bir kuruş ekleniyor.", "The first recipient gets one extra cent.") : left ? t("İlk ", "The first ") + left + t(" kişiye birer kuruş ekleniyor.", " recipients get one extra cent each.") : t("Tutar tam bölündü. Herkesin payı eşit.", "The total divides evenly. All shares are equal.")}</p>`;
     }
     action("preset", () => {
-      field("money").value = "0,03";
+      field("money").value = t("0,03", "0.03");
       field("people").value = "5";
       split();
     });
@@ -57,13 +71,15 @@ function create(box) {
           : 0,
       );
       if (!usd || !rate || !gram) {
-        out.textContent =
-          "Üç alana da pozitif bir sayı gir. Binlik ayraç kullanma.";
+        out.textContent = t(
+          "Üç alana da pozitif bir sayı gir. Binlik ayraç kullanma.",
+          "Enter three positive values without thousands separators.",
+        );
         return;
       }
       const ounce = usd * rate,
         unit = ounce / 31.1034768;
-      out.innerHTML = `<div class="metrics">${metric("1 troy ons", format(ounce) + " TL")}${metric("1 gram", format(unit) + " TL")}${metric("Toplam", format(unit * gram) + " TL")}</div><p>${format(ounce)} ÷ 31,1034768 × ${format(gram, 4)} ≈ ${format(unit * gram)} TL. Hesap boyunca ara değerler yuvarlanmaz.</p>`;
+      out.innerHTML = `<div class="metrics">${metric(t("1 troy ons", "1 troy ounce"), format(ounce) + t(" TL", " TRY"))}${metric("1 gram", format(unit) + t(" TL", " TRY"))}${metric(t("Toplam", "Total"), format(unit * gram) + t(" TL", " TRY"))}</div><p>${format(ounce)} ÷ ${t("31,1034768", "31.1034768")} × ${format(gram, 4)} ≈ ${format(unit * gram)} ${t("TL", "TRY")}. ${t("Hesap boyunca ara değerler yuvarlanmaz.", "Only the displayed values are rounded.")}</p>`;
     });
   if (mode === "odeme-entegrasyonu") {
     let count = 0,
@@ -73,11 +89,22 @@ function create(box) {
       for (const a of ["retry", "new"])
         box.querySelector("[data-act=" + a + "]").disabled = !count;
       out.innerHTML =
-        `<div class="metrics">${metric("İstek", log.length)}${metric("Tahsilat", count)}${metric("Sağlayıcı toplamı", format(count * 250) + " TL")}</div>` +
+        `<div class="metrics">${metric(t("İstek", "Requests"), log.length)}${metric(t("Tahsilat", "Charges"), count)}${metric(t("Sağlayıcı toplamı", "Provider total"), format(count * 250) + t(" TL", " TRY"))}</div>` +
         (log.length
-          ? table(["Çağrı", "Anahtar", "Yanıt", "Yeni tahsilat"], log) +
-            `<p>${count > 1 ? "Aynı sepet için birden fazla ödeme oluştu. Her yeni anahtar bağımsız işleme dönüştü." : log.length > 1 ? "İlk işlem bulundu. İkinci bir tahsilat oluşmadı." : "Sağlayıcı işlemi kaydetti, ekran sonucu henüz bilmiyor. Şimdi bir tekrar yöntemi seç."}</p>`
-          : "<p>Sepet #78 · 250,00 TL. Başlatmak için “Yanıtı kaybet” düğmesine bas.</p>");
+          ? table(
+              [
+                t("Çağrı", "Call"),
+                t("Anahtar", "Key"),
+                t("Yanıt", "Response"),
+                t("Yeni tahsilat", "New charge"),
+              ],
+              log,
+            ) +
+            `<p>${count > 1 ? t("Aynı sepet için birden fazla ödeme oluştu. Her yeni anahtar bağımsız işleme dönüştü.", "The same cart was charged multiple times. Every new key started an independent request.") : log.length > 1 ? t("İlk işlem bulundu. İkinci bir tahsilat oluşmadı.", "The original charge was found. No new charge was made.") : t("Sağlayıcı işlemi kaydetti, ekran sonucu henüz bilmiyor. Şimdi bir tekrar yöntemi seç.", "The provider recorded a charge. The client has no result yet. Choose a retry strategy.")}</p>`
+          : t(
+              "<p>Sepet #78 · 250,00 TL. Başlatmak için “Yanıtı kaybet” düğmesine bas.</p>",
+              "<p>Cart #78 · 250.00 TRY. Start by losing the response.</p>",
+            ));
     }
     action("reset", () => {
       count = 0;
@@ -89,9 +116,11 @@ function create(box) {
         if (a !== "retry") count++;
         log.push([
           log.length + 1,
-          "sepet78-" + count,
-          a === "timeout" ? "Zaman aşımı" : "Ödeme #" + count,
-          a === "retry" ? "Hayır" : "250 TL",
+          "cart78-" + count,
+          a === "timeout"
+            ? t("Zaman aşımı", "Timeout")
+            : t("Ödeme #", "Payment #") + count,
+          a === "retry" ? t("Hayır", "No") : t("250 TL", "250 TRY"),
         ]);
         render();
       });
@@ -112,19 +141,21 @@ function create(box) {
         : 0;
       let cursor = 0,
         messages = [],
-        status = "Başlık bekleniyor";
+        status = t("Başlık bekleniyor", "Waiting for header");
       while (cursor < offset) {
         if (offset - cursor < 4) {
           status =
-            "Başlık için " + (4 - offset + cursor) + " bayt daha gerekli.";
+            t("Başlık için ", "Header · ") +
+            (4 - offset + cursor) +
+            t(" bayt daha gerekli.", " more byte(s) needed.");
           break;
         }
         const length = data[cursor + 3];
         if (cursor + 4 + length > offset) {
           status =
-            "İçerik için " +
+            t("İçerik için ", "Payload · ") +
             (cursor + 4 + length - offset) +
-            " bayt daha gerekli.";
+            t(" bayt daha gerekli.", " more byte(s) needed.");
           break;
         }
         messages.push(
@@ -133,15 +164,18 @@ function create(box) {
           ),
         );
         cursor += 4 + length;
-        status = "Yeni başlık bekleniyor.";
+        status = t("Yeni başlık bekleniyor.", "Waiting for next header.");
       }
       if (offset === data.length)
         status =
           cursor === offset
-            ? "Akış tamamlandı."
-            : "Akış erken kapandı. Son mesaj eksik ve teslim edilmedi.";
+            ? t("Akış tamamlandı.", "Stream complete.")
+            : t(
+                "Akış erken kapandı. Son mesaj eksik ve teslim edilmedi.",
+                "Stream ended early. The incomplete final message was discarded.",
+              );
       box.querySelector("[data-act=read]").disabled = offset === data.length;
-      out.innerHTML = `<small>${offset} / ${data.length} bayt okundu · Turuncu başlık, yeşil içerik</small><div class="bytes">${data.map((b, i) => `<span class="${i >= offset ? "" : i < 4 || (i >= first.length && i < first.length + 4) ? "headbyte" : "payload"}">${b.toString(16).toUpperCase().padStart(2, "0")}</span>`).join("")}</div><p>${status}</p><b>Teslim edilen mesajlar · ${messages.map((m) => "“" + esc(m) + "”").join(" / ") || "—"}</b>`;
+      out.innerHTML = `<small>${offset} / ${data.length}${t(" bayt okundu · Turuncu başlık, yeşil içerik", " bytes read · Orange header, green payload")}</small><div class="bytes">${data.map((b, i) => `<span class="${i >= offset ? "" : i < 4 || (i >= first.length && i < first.length + 4) ? "headbyte" : "payload"}">${b.toString(16).toUpperCase().padStart(2, "0")}</span>`).join("")}</div><p>${status}</p><b>${t("Teslim edilen mesajlar", "Delivered messages")} · ${messages.map((m) => "“" + esc(m) + "”").join(" / ") || "—"}</b>`;
     }
     auto(() => step(false));
     action("read", () => step(true));
@@ -167,6 +201,7 @@ function create(box) {
             pair = [points[i], points[j]];
           }
         }
+      box.querySelector("[data-act=undo]").disabled = !points.length;
       const xy = ([x, y]) => [30 + x * 25, 430 - y * 25];
       const grid = Array.from(
         { length: 17 },
@@ -180,9 +215,10 @@ function create(box) {
         .join(
           "",
         )}<circle class="selector" cx="${xy(cursor)[0]}" cy="${xy(cursor)[1]}" r="12" fill="none" stroke="currentColor"/></svg>`;
-      out.innerHTML = `<div class="metrics">${metric("Nokta", points.length + " / 30")}${metric("Karşılaştırma", tests)}${metric("En kısa mesafe", pair ? format(best, 4) : "—")}</div><p>${pair ? pair.map((p) => "(" + p.join(", ") + ")").join(" ↔ ") : "İki nokta seç."}</p>`;
+      out.innerHTML = `<div class="metrics">${metric(t("Nokta", "Points"), points.length + " / 30")}${metric(t("Karşılaştırma", "Comparisons"), tests)}${metric(t("En kısa mesafe", "Shortest distance"), pair ? format(best, 4) : "—")}</div><p>${pair ? pair.map((p) => "(" + p.join(", ") + ")").join(" ↔ ") : t("İki nokta seç.", "Select two points.")}</p>`;
     }
     const reset = () => {
+      cursor = [8, 8];
       points = [
         [0, 0],
         [3, 4],
@@ -242,32 +278,41 @@ function create(box) {
     function update() {
       const id = Number(get("id")),
         task = field("task").selectedIndex;
-      const recent = `SELECT id, zaman, kurus FROM hareket
-WHERE hesap_id = ${id}`;
-      const sort = "ORDER BY zaman DESC, id DESC";
+      const recent = `SELECT id, booked_at, amount_cents FROM movement
+WHERE account_id = ${id}`;
+      const sort = "ORDER BY booked_at DESC, id DESC";
       query = [
         `${recent}
 ${sort} LIMIT 5`,
-        `SELECT a.id, count(h.id) AS adet, count(*) AS satir
-FROM hesap a LEFT JOIN hareket h ON h.hesap_id = a.id
+        `SELECT a.id, count(h.id) AS entry_count, count(*) AS row_count
+FROM account a LEFT JOIN movement h ON h.account_id = a.id
 WHERE a.id = ${id}
 GROUP BY a.id`,
-        `SELECT id, kurus, sum(kurus) OVER (
-  ORDER BY zaman, id ROWS UNBOUNDED PRECEDING
-) AS bakiye_kurus
-FROM hareket WHERE hesap_id = ${id} AND durum = 'tamam'
-ORDER BY zaman, id LIMIT 5`,
+        `SELECT id, amount_cents, sum(amount_cents) OVER (
+  ORDER BY booked_at, id ROWS UNBOUNDED PRECEDING
+) AS balance_cents
+FROM movement WHERE account_id = ${id} AND status = 'posted'
+ORDER BY booked_at, id LIMIT 5`,
         `${recent}
 ${sort} LIMIT 5 OFFSET 5`,
       ][task];
       sql.textContent =
         (field("index").checked
-          ? "CREATE INDEX son_hareket ON hareket(hesap_id, zaman DESC, id DESC);\n\n"
+          ? "CREATE INDEX movement_account_recent ON movement(account_id, booked_at DESC, id DESC);\n\n"
           : "") +
         query +
         ";";
-      out.textContent =
-        "Sorguyu çalıştırdığında sonuçlar ve yürütme planı burada görünecek.";
+      const source = box.nextElementSibling?.querySelector("code");
+      if (source) {
+        source.dataset.setup ??= source.textContent.split(
+          "SELECT id, booked_at, amount_cents",
+        )[0];
+        source.textContent = source.dataset.setup + sql.textContent;
+      }
+      out.textContent = t(
+        "Sorguyu çalıştırdığında sonuçlar ve yürütme planı burada görünecek.",
+        "Run the query to see the rows and execution plan.",
+      );
     }
     auto(update);
     function lock(value) {
@@ -279,38 +324,58 @@ ${sort} LIMIT 5 OFFSET 5`,
       worker?.terminate();
       worker = null;
       lock(false);
-      out.textContent = "Deney başlatılamadı. " + reason;
-      engine.textContent =
-        "Tekrar deneyebilir veya SQL dosyasını indirebilirsin.";
+      out.textContent =
+        t("Deney başlatılamadı. ", "Experiment failed. ") + reason;
+      engine.textContent = t(
+        "Tekrar deneyebilir veya SQL dosyasını indirebilirsin.",
+        "Try again or download the SQL file.",
+      );
     }
     button.onclick = () => {
       lock(true);
       const index = field("index").checked;
       engine.textContent = worker
-        ? "Plan hesaplanıyor…"
-        : "PostgreSQL ve örnek veriler yükleniyor…";
+        ? t("Plan hesaplanıyor…", "Calculating plan…")
+        : t(
+            "PostgreSQL ve örnek veriler yükleniyor…",
+            "Loading PostgreSQL and sample data…",
+          );
       out.textContent = "";
-      timer = setTimeout(() => fail("Zaman aşımı."), 60000);
+      timer = setTimeout(() => fail(t("Zaman aşımı.", "Timed out.")), 60000);
       try {
-        worker ??= new Worker("/pg-worker.js", { type: "module" });
-        worker.onerror = () => fail("Tarayıcı SQL motorunu yükleyemedi.");
+        worker ??= new Worker("/pg-worker.js?v=a9bd84e6c33b", { type: "module" });
+        worker.onerror = () =>
+          fail(
+            t(
+              "Tarayıcı SQL motorunu yükleyemedi.",
+              "The browser could not load the SQL engine.",
+            ),
+          );
         worker.onmessage = ({ data }) => {
           clearTimeout(timer);
           if (data.error) return fail(data.error);
           lock(false);
           const { nodes, columns, rows, ms } = data;
-          engine.textContent = "PostgreSQL · Oturum belleğinde çalıştı";
+          engine.textContent = t(
+            "PostgreSQL · Oturum belleğinde çalıştı",
+            "PostgreSQL · In-memory session",
+          );
           const compare =
             previous && previous.query === query && previous.index !== index;
-          out.innerHTML = `<div class="metrics">${metric("Sonuç", rows.length + " satır")}${metric("Yürütme", format(ms, 3) + " ms")}${metric("Ek indeks", index ? "Açık" : "Kapalı")}</div>${compare ? `<p>Önceki koşuda ${format(previous.ms, 3)} ms · ${previous.result === String(rows) ? "Sonuç satırları aynı." : "Sonuç farklı."}</p>` : ""}<h3>Sonuçlar</h3>${rows.length ? table(columns, rows) : "<p>Eşleşen hareket yok.</p>"}<h3>Yürütme planı</h3>${table(
-            ["İşlem", "Üretilen", "Filtrede elenen", "İndeks"],
+          out.innerHTML = `<div class="metrics">${metric(t("Sonuç", "Result"), rows.length + t(" satır", " rows"))}${metric(t("Yürütme", "Execution"), format(ms, 3) + " ms")}${metric(t("Ek indeks", "Additional index"), index ? t("Açık", "On") : t("Kapalı", "Off"))}</div>${compare ? `<p>${t("Önceki koşuda", "Previous run")} ${format(previous.ms, 3)} ms · ${previous.result === String(rows) ? t("Sonuç satırları aynı.", "Identical rows.") : t("Sonuç farklı.", "Different rows.")}</p>` : ""}<h3>${t("Sonuçlar", "Results")}</h3>${rows.length ? table(columns, rows) : t("<p>Eşleşen hareket yok.</p>", "<p>No matching movements.</p>")}<h3>${t("Yürütme planı", "Execution plan")}</h3>${table(
+            [
+              t("İşlem", "Operation"),
+              t("Üretilen", "Rows"),
+              t("Filtrede elenen", "Filtered out"),
+              t("İndeks", "Index"),
+            ],
             nodes.map(([depth, type, n, removed, name]) => [
               "↳ ".repeat(depth) + type,
               n,
               removed,
               name || "—",
             ]),
-          )}<p>Ek indeksi ${index ? "kapatıp" : "açıp"} aynı sorguyu yeniden çalıştırarak karşılaştır.</p>`;
+          )}<p>${t("Ek indeksi " + (index ? "kapatıp" : "açıp") + " aynı sorguyu yeniden çalıştırarak karşılaştır.", "Switch the index " + (index ? "off" : "on") + " and repeat this query to compare.")}</p>`;
           previous = { query, index, ms, result: String(rows) };
         };
         worker.postMessage({ query, index });
@@ -326,10 +391,10 @@ if (brief) {
   const { subject, date, note } = brief.elements;
   const text = () =>
     [
-      "Merhaba Hamza,",
+      t("Merhaba Hamza,", "Hello Hamza,"),
       note.value.trim(),
-      date.value ? "Hedef tarih · " + date.value : "",
-      "Teşekkürler.",
+      date.value ? t("Hedef tarih · ", "Target date · ") + date.value : "",
+      t("Teşekkürler.", "Thank you."),
     ]
       .filter(Boolean)
       .join("\n\n");
@@ -343,18 +408,24 @@ if (brief) {
       "&body=" +
       encodeURIComponent(text());
     brief.querySelector("[role=status]").textContent =
-      "Posta uygulaması açılmadıysa taslağı kopyalayıp " +
+      t(
+        "Posta uygulaması açılmadıysa taslağı kopyalayıp ",
+        "If your mail app did not open, copy the draft and email it to ",
+      ) +
       brief.dataset.email +
-      " adresine gönderebilirsiniz.";
+      t(" adresine gönderebilirsiniz.", ".");
   };
   document.querySelector("#briefcopy").onclick = async () => {
     if (!brief.reportValidity()) return;
     const message = subject.value + "\n\n" + text();
     try {
       await navigator.clipboard.writeText(message);
-      brief.querySelector("[role=status]").textContent = "Taslak kopyalandı.";
+      brief.querySelector("[role=status]").textContent = t(
+        "Taslak kopyalandı.",
+        "Draft copied.",
+      );
     } catch {
-      window.prompt("Taslağı kopyalayın", message);
+      window.prompt(t("Taslağı kopyalayın", "Copy your draft"), message);
     }
   };
 }

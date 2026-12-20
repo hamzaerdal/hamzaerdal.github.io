@@ -1,0 +1,7 @@
+TeaVM and teavm-javac by Alexey Andreev and contributors, Apache License 2.0.
+Source and build instructions: https://github.com/konsoletyper/teavm-javac
+TeaVM sources: https://github.com/konsoletyper/teavm
+Compiler distribution: https://teavm.org/playground/
+Includes the OpenJDK compiler (GPLv2 with Classpath Exception).
+OpenJDK sources: https://github.com/openjdk/jdk
+See TeaVM-LICENSE.txt and OpenJDK-LICENSE.txt.

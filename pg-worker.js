@@ -1,7 +1,7 @@
 import { PGlite } from "/pg/index.js";
 const db = new PGlite("memory://");
 const ready = (async () => {
-  const r = await fetch("/ornekler/hareketler.sql");
+  const r = await fetch("/ornekler/ledger.sql");
   if (!r.ok) throw Error("Örnek veri okunamadı.");
   await db.exec(await r.text());
 })();
@@ -10,8 +10,8 @@ self.onmessage = async ({ data: { query, index } }) => {
     await ready;
     await db.exec(
       index
-        ? "CREATE INDEX IF NOT EXISTS son_hareket ON hareket(hesap_id,zaman DESC,id DESC)"
-        : "DROP INDEX IF EXISTS son_hareket",
+        ? "CREATE INDEX IF NOT EXISTS movement_account_recent ON movement(account_id,booked_at DESC,id DESC)"
+        : "DROP INDEX IF EXISTS movement_account_recent",
     );
     const plan = await db.query(
       "EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) " + query,

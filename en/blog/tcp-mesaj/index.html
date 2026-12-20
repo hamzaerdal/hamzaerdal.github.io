@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Why a TCP read is not a message | Hamza Erdal</title>
+<meta name="description" content="Build a length-prefixed Java frame reader and force it to read a payload one byte at a time."><meta name="author" content="Hamza Erdal">
+<meta property="og:title" content="Why a TCP read is not a message | Hamza Erdal"><meta property="og:type" content="article">
+<meta property="og:locale" content="en_US"><meta property="og:description" content="Build a length-prefixed Java frame reader and force it to read a payload one byte at a time.">
+<link rel="canonical" href="https://hamzaerdal.github.io/en/blog/tcp-mesaj/"><meta property="og:url" content="https://hamzaerdal.github.io/en/blog/tcp-mesaj/"><meta property="og:image" content="https://hamzaerdal.github.io/hero.webp"><link rel="alternate" type="application/rss+xml" title="Hamza Erdal Blog" href="/en/rss.xml"><link rel="alternate" hreflang="tr" href="https://hamzaerdal.github.io/blog/tcp-mesaj/"><link rel="alternate" hreflang="en" href="https://hamzaerdal.github.io/en/blog/tcp-mesaj/">
+<link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/style.css?v=395c28eb4392">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'light'}catch{}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Why a TCP read is not a message","description":"Build a length-prefixed Java frame reader and force it to read a payload one byte at a time.","author":{"@type":"Person","name":"Hamza Erdal","jobTitle":"Full-Stack Java Developer","sameAs":["https://github.com/hamzaerdal","https://www.linkedin.com/in/hamza-erdal-47b726266/"],"url":"https://hamzaerdal.github.io/"}}</script>
+<script type="module" src="/site.js?v=588fd931ab99"></script>
+<script type="module" src="/demos.js?v=b536871d5078"></script>
+</head><body id="top" class="">
+<a class="skip" href="#icerik">Skip to content</a>
+<header><div class="wrap bar"><a href="/en/" class="brand"><svg viewBox="0 0 44 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="44" height="40" rx="11" fill="#ff661f"/><path d="M10 12l9 8-9 8M23 28h11" fill="none" stroke="white" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Hamza Erdal</a><nav id="menu" aria-label="Main navigation"><a href="/en/" >Home</a><a href="/en/hakkimda/" >About</a><a href="/en/deneyim/" >Experience</a><a href="/en/projeler/" >Projects</a><a href="/en/blog/" aria-current="page">Blog</a><a href="/en/atolye/" >Workshop</a><a href="/en/araclar/" >Tools</a><a class="mobile" href="/en/iletisim/">Contact</a></nav>
+<div class="actions"><a class="language" hreflang="tr" aria-label="Türkçe" href="/blog/tcp-mesaj/">TR</a><button id="search" title="Search (Ctrl + K)" aria-label="Search"><!-- @license lucide-static v1.94.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-search" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /> </svg> </button><button id="theme" aria-label="Toggle theme"><!-- @license lucide-static v1.94.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-moon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /> </svg> <!-- @license lucide-static v1.94.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-sun" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <circle cx="12" cy="12" r="4" /> <path d="M12 2v2" /> <path d="M12 20v2" /> <path d="m4.93 4.93 1.41 1.41" /> <path d="m17.66 17.66 1.41 1.41" /> <path d="M2 12h2" /> <path d="M20 12h2" /> <path d="m6.34 17.66-1.41 1.41" /> <path d="m19.07 4.93-1.41 1.41" /> </svg> </button><a class="btn small" href="/en/iletisim/" >Contact <!-- @license lucide-static v1.94.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-arrow-up-right" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg> </a><button class="mobile" id="toggle" aria-controls="menu" aria-label="Menu" aria-expanded="false"><!-- @license lucide-static v1.94.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-menu" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M4 5h16" /> <path d="M4 12h16" /> <path d="M4 19h16" /> </svg> <!-- @license lucide-static v1.94.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M18 6 6 18" /> <path d="m6 6 12 12" /> </svg> </button></div></div></header>
+<main class="wrap" id="icerik"><article class="prose blog">
+<a class="more" href="/en/blog/" ><!-- @license lucide-static v1.94.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-arrow-left" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m12 19-7-7 7-7" /> <path d="M19 12H5" /> </svg> All articles </a>
+<div class="byline">Networking · 3 min read · Hamza Erdal</div>
+<h1>Why a TCP read is not a message</h1><p class="lead">Build a length-prefixed Java frame reader and force it to read a payload one byte at a time.</p><details class="toc"><summary>Contents · 5 sections</summary><a href="#bolum-1">Two writes, how many reads?</a><a href="#bolum-2">Validate before allocating</a><a href="#bolum-3">Inspect the output</a><a href="#bolum-4">Separate framing and decoding</a><a href="#bolum-5">Try a variation</a></details><h2 id="bolum-1">Two writes, how many reads?</h2>
+<p>A client writes HEL and then LO. A receiver can read HELLO at once or see H followed by ELLO. TCP preserves byte order while the application decides where each message ends.</p>
+<p>Line delimiters work for some text protocols. If the content can include the delimiter, define escaping or choose another framing rule. Here a signed four-byte integer in big-endian order gives the exact payload length. The example accepts at most 64 KiB.</p>
+<h2 id="bolum-2">Validate before allocating</h2>
+<div class="source"><div class="toolbar"><b>FrameCodec.java</b><button class="copy">Copy</button><button class="launch" data-file="FrameCodec.java" >View source ↗</button></div><pre><code>import java.io.*;
+import java.util.Arrays;
+
+public final class FrameCodec {
+    static final int MAX_BYTES = 65536;
+
+    static void writeFrame(DataOutputStream output, byte[] payload) throws IOException {
+        if (payload.length > MAX_BYTES) throw new IOException("Frame too large");
+        output.writeInt(payload.length);
+        output.write(payload);
+    }
+
+    static byte[] readFrame(DataInputStream input) throws IOException {
+        int length = input.readInt();
+        if (length &lt; 0 || length > MAX_BYTES) throw new IOException("Invalid length: " + length);
+        byte[] payload = new byte[length];
+        input.readFully(payload);
+        return payload;
+    }
+
+    static void expectFailure(byte[] bytes, Class&lt;? extends IOException> type) {
+        try {
+            readFrame(new DataInputStream(new ByteArrayInputStream(bytes)));
+            throw new AssertionError("Invalid frame accepted");
+        } catch (IOException error) {
+            if (!type.isInstance(error)) throw new AssertionError(error);
+            System.out.println("Rejected: " + type.getSimpleName());
+        }
+    }
+
+    public static void main(String[] args) throws IOException {
+        // UTF-8 for "Şu", "OK", then an empty frame
+        byte[][] messages = {{(byte) 0xc5, (byte) 0x9e, 0x75}, {79, 75}, {}};
+        var buffer = new ByteArrayOutputStream();
+        var output = new DataOutputStream(buffer);
+        for (byte[] message : messages) writeFrame(output, message);
+
+        // Force partial reads even though all bytes are available.
+        var stream = new ByteArrayInputStream(buffer.toByteArray()) {
+            @Override public int read(byte[] target, int offset, int length) {
+                return super.read(target, offset, Math.min(1, length));
+            }
+        };
+        var input = new DataInputStream(stream);
+        for (byte[] expected : messages) {
+            byte[] actual = readFrame(input);
+            if (!Arrays.equals(expected, actual)) throw new AssertionError("Frame mismatch");
+            System.out.println(actual.length + " bytes | " + Arrays.toString(actual));
+        }
+        expectFailure(new byte[]{0,0,0,3,65}, EOFException.class);
+        expectFailure(new byte[]{0,1,0,1}, IOException.class);
+        expectFailure(new byte[]{-1,-1,-1,-1}, IOException.class);
+        System.out.println("All frame checks passed.");
+    }
+}</code></pre></div>
+<p>readInt consumes the header. Reject a negative or oversized value before allocating the array. readFully waits for the requested byte count or reports an incomplete frame. The overridden stream returns at most one byte per bulk read, so the test is independent of packet timing.</p>
+<h2 id="bolum-3">Inspect the output</h2>
+<p>The first payload has three bytes. Java prints signed bytes, so C5 appears as -59. The empty frame is a valid message with a length of zero. A promised three-byte payload followed by just one byte causes EOFException. Try changing the length header in that case to one. The rejection check should fail.</p>
+<h2 id="bolum-4">Separate framing and decoding</h2>
+<p>Decode UTF-8 once the entire payload is available. A sender measuring Şu with String.length() would advertise two units for three bytes and shift the following frame. In a live service, define read deadlines, an overall frame budget and the action taken after a malformed header. Guessing a new boundary in an arbitrary byte stream risks misreading every subsequent frame.</p>
+<h2 id="bolum-5">Try a variation</h2>
+<p>Try a two-byte header with no payload. readInt itself should now throw EOFException. Compare that with the existing example where the header is complete and readFully fails.</p>
+<p><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/DataInputStream.html">Java · Reference</a></p>
+<aside class="continue"><small>Related workshop</small><a class="more" href="/en/atolye/cerceve/">Reading a framed message <span aria-hidden="true">→</span></a><p>Split a UTF-8 message and see when its header and payload become complete.</p></aside>
+<button class="btn outline share"><!-- @license lucide-static v1.94.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-link-2" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M9 17H7A5 5 0 0 1 7 7h2" /> <path d="M15 7h2a5 5 0 1 1 0 10h-2" /> <line x1="8" x2="16" y1="12" y2="12" /> </svg> Copy link</button></article><section class="block"><div class="row"><h2>More articles</h2></div><div class="posts"><a href="/en/blog/socket-io/" data-topic="Networking"><div><small>Networking <span>· 3 min read</span></small><h3>Is the screen current after a reconnect?</h3><p>Use per-stream sequence numbers to detect gaps in a Socket.IO dashboard and handle a device that never sends another update.</p></div><!-- @license lucide-static v1.94.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-arrow-up-right" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg> </a><a href="/en/blog/zaman-damgasi/" data-topic="PostgreSQL"><div><small>PostgreSQL <span>· 3 min read</span></small><h3>A quote date and a refresh time answer different questions</h3><p>Keep the business date, publication instant and retrieval time separate when importing daily observations.</p></div><!-- @license lucide-static v1.94.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-arrow-up-right" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg> </a></div></section></main>
+<footer><div class="wrap"><div class="row"><a href="/en/" class="brand"><svg viewBox="0 0 44 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="44" height="40" rx="11" fill="#ff661f"/><path d="M10 12l9 8-9 8M23 28h11" fill="none" stroke="white" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Hamza Erdal</a><div class="social"><a href="https://github.com/hamzaerdal" aria-label="GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1a11 11 0 0 0-3.48 21.44c.55.1.75-.24.75-.53v-2.05c-3.07.66-3.71-1.3-3.71-1.3-.5-1.28-1.23-1.62-1.23-1.62-1-.68.08-.67.08-.67 1.1.08 1.69 1.13 1.69 1.13.98 1.68 2.58 1.2 3.21.92.1-.71.38-1.2.69-1.47-2.45-.28-5.02-1.22-5.02-5.44 0-1.2.43-2.18 1.14-2.95-.12-.28-.5-1.4.1-2.91 0 0 .92-.3 3.03 1.13A10.47 10.47 0 0 1 12 6.31c.94 0 1.87.13 2.75.37 2.1-1.43 3.03-1.13 3.03-1.13.6 1.51.22 2.63.1 2.91.71.77 1.14 1.75 1.14 2.95 0 4.23-2.58 5.16-5.03 5.43.4.34.75 1.01.75 2.04v3.03c0 .29.2.64.76.53A11 11 0 0 0 12 1Z"/></svg></a><a href="https://www.linkedin.com/in/hamza-erdal-47b726266/" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M4 2h16q2 0 2 2v16q0 2-2 2H4q-2 0-2-2V4q0-2 2-2ZM5 9h3v10H5zm1.5-4.8a1.75 1.75 0 1 0 0 3.5 1.75 1.75 0 1 0 0-3.5ZM10 9h2.9v1.37C14.4 7.7 19.5 8 19.5 13v6h-3v-5.5c0-2.8-3.5-2.7-3.5 0V19h-3Z"/></svg></a><a href="mailto:hamzaaerdall@gmail.com" aria-label="Email"><!-- @license lucide-static v1.94.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-mail" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" /> <rect x="2" y="4" width="20" height="16" rx="2" /> </svg> </a></div></div><div class="foot"><span>© 2026 Hamza Erdal</span><a href="/en/isverenler/">For employers</a><a href="/en/hizmetler/">Services</a><a href="/en/atolye/">Workshop</a><a href="/en/ozgecmis/">Résumé</a><a href="/en/araclar/">Tools</a><a href="/en/iletisim/">Contact</a><a href="/en/gizlilik/">Privacy</a><a href="/en/rss.xml">RSS</a><a href="#top" aria-label="Back to top"><!-- @license lucide-static v1.94.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-arrow-up" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m5 12 7-7 7 7" /> <path d="M12 19V5" /> </svg> </a></div></div></footer>
+<dialog aria-label="Site search"><div class="query"><!-- @license lucide-static v1.94.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-search" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /> </svg> <input id="query" type="search" aria-label="Search" placeholder="Search articles, projects and pages…"><button id="close" aria-label="Close"><!-- @license lucide-static v1.94.0 - ISC --> <svg aria-hidden="true" class="lucide lucide-x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M18 6 6 18" /> <path d="m6 6 12 12" /> </svg> </button></div><div id="results"></div></dialog></body></html>
