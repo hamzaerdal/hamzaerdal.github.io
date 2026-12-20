@@ -133,7 +133,7 @@ document.querySelectorAll(".launch").forEach(
   (button) =>
     (button.onclick = async () => {
       try {
-        (await import("/editor.js?v=acc9f9cd4984")).openEditor(button);
+        (await import("/editor.js?v=9c9a1b0751a1")).openEditor(button);
       } catch (error) {
         alert(error.message);
       }
